@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Gurney Airport · Traveller Information</title>
+<meta name="description" content="Gurney Airport (GUR) traveller information — check-in, baggage, facilities, transport and contacts.">
+<!-- Cloudflare Web Analytics — replace YOUR_TOKEN_HERE with your real site token, see setup steps -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ba6a9cd1a15a48b296748365db160f00"}'></script>
+<style>
+  :root{
+    --lagoon-deep:#0B4F49;
+    --lagoon:#146B62;
+    --lagoon-pale:#DDEBE6;
+    --papaya:#E8821E;
+    --papaya-deep:#C4680F;
+    --coral:#D8553F;
+    --sand:#F5F6F1;
+    --card:#FFFFFF;
+    --ink:#152420;
+    --ink-soft:#4B5D57;
+    --rope:#B98A1F;
+    --line:#DDE4DF;
+    --radius:14px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--sand);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .display{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-weight:800;
+    letter-spacing:-0.02em;
+  }
+
+  a{ color:var(--lagoon-deep); }
+
+  /* ---------- Sticky top strip ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    display:flex; align-items:center; gap:10px;
+    padding:10px 16px;
+    background:var(--lagoon-deep);
+    color:#fff;
+    box-shadow:0 2px 10px rgba(11,79,73,0.18);
+  }
+  .code-pill{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-weight:700; font-size:13px; letter-spacing:0.06em;
+    background:var(--papaya); color:#1c1206;
+    padding:4px 8px; border-radius:6px;
+  }
+  .topbar .name{ font-weight:700; font-size:14.5px; }
+  .topbar .loc{ margin-left:auto; font-size:12px; color:var(--lagoon-pale); text-align:right; line-height:1.3; }
+
+  .wrap{ max-width:480px; margin:0 auto; padding:0 16px 48px; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgba(232,130,30,0.25), transparent 55%),
+      var(--lagoon-deep);
+    color:#fff;
+    padding:28px 16px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-inner{ max-width:480px; margin:0 auto; position:relative; z-index:2; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:#FBE7CE;
+    margin-bottom:12px;
+  }
+  .eyebrow svg{ width:14px; height:14px; flex:none; }
+  .hero h1{
+    font-size:clamp(24px,7vw,30px);
+    margin:0 0 10px;
+    line-height:1.15;
+  }
+  .hero p{
+    margin:0; font-size:15px; color:#DCEAE6; max-width:38ch;
+  }
+  .hero-canoe{
+    position:absolute; right:-18px; bottom:-14px; width:150px; opacity:0.16; z-index:1;
+  }
+
+  /* rope / lashing divider — the page's signature motif */
+  .rope{
+    display:block; width:100%; height:14px; margin:0;
+  }
+  .rope path{ stroke:var(--rope); }
+
+  /* ---------- Section framing ---------- */
+  section{ padding:26px 0 6px; }
+  .tag{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:11.5px; font-weight:800; letter-spacing:0.07em; text-transform:uppercase;
+    color:var(--lagoon-deep);
+    background:var(--lagoon-pale);
+    padding:5px 10px 5px 8px;
+    border-radius:100px;
+    margin-bottom:10px;
+  }
+  .tag svg{ width:13px; height:13px; }
+  h2{
+    font-size:19px; margin:0 0 4px; letter-spacing:-0.01em;
+  }
+  .lede{ margin:0 0 14px; color:var(--ink-soft); font-size:14px; }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 15px;
+    margin-bottom:10px;
+  }
+  .card.urgent{ border-color:#F0C7BC; background:#FFF6F3; }
+  .row{ display:flex; gap:12px; align-items:flex-start; }
+  .row + .row{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  .icon-badge{
+    flex:none; width:34px; height:34px; border-radius:10px;
+    background:var(--lagoon-pale); color:var(--lagoon-deep);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .icon-badge svg{ width:18px; height:18px; }
+  .icon-badge.warn{ background:#FBE3DC; color:var(--coral); }
+  .icon-badge.go{ background:#FCE7CE; color:var(--papaya-deep); }
+  .row-title{ font-weight:700; font-size:14.5px; margin:0 0 2px; }
+  .row-sub{ margin:0; font-size:13.5px; color:var(--ink-soft); }
+  .big-num{ font-weight:800; color:var(--lagoon-deep); }
+
+  /* facility grid */
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tile{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:13px; text-align:left;
+  }
+  .tile .icon-badge{ margin-bottom:8px; }
+  .tile h3{ font-size:13.5px; margin:0 0 3px; }
+  .tile p{ font-size:12.5px; color:var(--ink-soft); margin:0; }
+
+  /* contact list */
+  .contact{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:12px 0; border-top:1px solid var(--line);
+  }
+  .contact:first-of-type{ border-top:none; }
+  .contact .who{ font-weight:700; font-size:14px; }
+  .contact .what{ font-size:12.5px; color:var(--ink-soft); }
+  .contact a.btn{
+    flex:none;
+    font-size:13px; font-weight:700; text-decoration:none;
+    color:#fff; background:var(--lagoon-deep);
+    padding:8px 12px; border-radius:100px;
+  }
+
+  .note{
+    font-size:12.5px; color:var(--ink-soft);
+    background:var(--lagoon-pale); border-radius:10px; padding:10px 12px; margin-top:10px;
+  }
+
+  .sponsor-card{
+    display:flex; gap:12px; align-items:flex-start;
+    text-decoration:none; color:inherit;
+  }
+  .sponsor-card + .sponsor-card{ margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  .sponsor-logo{
+    flex:none; width:44px; height:44px; border-radius:10px;
+    background:var(--lagoon-pale); color:var(--lagoon-deep);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:16px;
+  }
+  .sponsor-name{ font-weight:700; font-size:14.5px; margin:0 0 2px; }
+  .sponsor-blurb{ margin:0; font-size:13px; color:var(--ink-soft); }
+  .sponsor-cta{ font-size:12px; font-weight:700; color:var(--lagoon-deep); margin-top:4px; }
+  .sponsored-tag{
+    font-size:10px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--papaya-deep); background:#FCE7CE;
+    padding:2px 7px; border-radius:100px; display:inline-block; margin-bottom:2px;
+  }
+    margin-top:20px; padding:22px 16px 34px; text-align:center;
+    color:#fff; background:var(--lagoon-deep); border-radius:18px 18px 0 0;
+  }
+  footer .tokpisin{ font-size:15px; font-weight:700; margin-bottom:4px; }
+  footer .fine{ font-size:11.5px; color:#B9D3CD; margin-top:10px; line-height:1.6; }
+
+  .backtop{
+    position:fixed; right:16px; bottom:16px; z-index:30;
+    width:42px; height:42px; border-radius:50%;
+    background:var(--papaya); color:#1c1206;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 16px rgba(0,0,0,0.2);
+    text-decoration:none; opacity:0; pointer-events:none;
+    transition:opacity .2s ease;
+  }
+  .backtop.show{ opacity:1; pointer-events:auto; }
+  .backtop svg{ width:18px; height:18px; }
+
+  @media (min-width:520px){
+    .wrap{ padding-left:24px; padding-right:24px; }
+  }
+
+  @media (prefers-reduced-motion:no-preference){
+    .fade{ animation:fadeUp .5s ease both; }
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="code-pill">GUR</span>
+    <span class="name">Gurney Airport</span>
+    <span class="loc">Alotau · Milne Bay<br>Papua New Guinea</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-inner fade">
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2"/></svg>
+        You scanned this at the wrap counter
+      </span>
+      <h1 class="display">Your bag's wrapped.<br>Here's the rest of the trip.</h1>
+      <p>Everything you need between here and your seat — check-in, baggage rules, facilities, transport and who to call if you get stuck.</p>
+    </div>
+    <svg class="hero-canoe" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 70 Q100 95 190 65 Q170 78 100 80 Q40 80 10 70Z" fill="#fff"/>
+      <path d="M40 68 L45 20 M160 65 L156 22" stroke="#fff" stroke-width="2"/>
+      <path d="M30 40 L60 40 M140 38 L168 38" stroke="#fff" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <svg class="rope" viewBox="0 0 400 14" preserveAspectRatio="none">
+    <path d="M0 7 Q10 0 20 7 T40 7 T60 7 T80 7 T100 7 T120 7 T140 7 T160 7 T180 7 T200 7 T220 7 T240 7 T260 7 T280 7 T300 7 T320 7 T340 7 T360 7 T380 7 T400 7" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <div class="wrap">
+
+    <!-- CHECK-IN & BOARDING -->
+    <section id="checkin">
+      <span class="tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Timing
+      </span>
+      <h2 class="display">Check-in &amp; boarding</h2>
+      <p class="lede">Domestic flights fill counters fast around peak season — don't cut it close.</p>
+
+      <div class="card">
+        <div class="row">
+          <div class="icon-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div>
+            <p class="row-title">Arrive <span class="big-num">2 hours</span> before departure</p>
+            <p class="row-sub">Checking bags — including anything you've just had wrapped. Arriving early avoids the domestic-season queues.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="icon-badge warn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div>
+            <p class="row-title">Counters close <span class="big-num">45 min</span> before</p>
+            <p class="row-sub">Domestic check-in counters close 45 minutes prior to scheduled departure — after that, boarding isn't guaranteed.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="icon-badge go">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+          </div>
+          <div>
+            <p class="row-title">Be at the gate <span class="big-num">20–30 min</span> before</p>
+            <p class="row-sub">Boarding starts ahead of departure and gates close early on smaller aircraft. Listen for calls — announcements can be brief.</p>
+          </div>
+        </div>
+      </div>
+      <div class="note">Carry-on only, no bag to check? You can arrive a little later — but confirm the cut-off with your airline counter, it varies by flight.</div>
+    </section>
+
+    <!-- BAGGAGE -->
+    <section id="baggage">
+      <span class="tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        Baggage
+      </span>
+      <h2 class="display">What's wrapped, and what's allowed</h2>
+      <p class="lede">Wrapping protects your bag in transit — it doesn't change your weight allowance.</p>
+
+      <div class="grid2">
+        <div class="tile">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg></div>
+          <h3>Checked bag — domestic</h3>
+          <p>16 kg free allowance per person on most PNG domestic services. Over that, expect an excess charge at the counter.</p>
+        </div>
+        <div class="tile">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="9" width="12" height="11" rx="2"/><path d="M6 13h12"/></svg></div>
+          <h3>Cabin bag</h3>
+          <p>7 kg, one piece, fits under the seat or in the overhead locker. Keep it light — small aircraft have tight cabin space.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <div class="row">
+          <div class="icon-badge warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></div>
+          <div>
+            <p class="row-title">Keep valuables and medication with you</p>
+            <p class="row-sub">Passports, cash, medicine and anything irreplaceable belong in your cabin bag — not the wrapped one heading to the hold.</p>
+          </div>
+        </div>
+      </div>
+      <div class="note">International flight? Allowances are higher — 23 kg checked economy, 7 kg cabin. Check your ticket or ask the counter to confirm.</div>
+    </section>
+
+    <!-- FACILITIES -->
+    <section id="facilities">
+      <span class="tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        Inside the terminal
+      </span>
+      <h2 class="display">While you wait</h2>
+      <p class="lede">Gurney's terminal was rebuilt and reopened in 2026 — a modern, single-level building.</p>
+
+      <div class="grid2">
+        <div class="tile">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M6 19V9a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10M9 7V5a3 3 0 0 1 6 0v2"/></svg></div>
+          <h3>Waiting lounge</h3>
+          <p>Seating in the departures hall for both domestic and international passengers.</p>
+        </div>
+        <div class="tile">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg></div>
+          <h3>Restrooms</h3>
+          <p>Located past check-in, signposted from the main hall.</p>
+        </div>
+        <div class="tile">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18l-2 12H5L3 3ZM8 21h8"/></svg></div>
+          <h3>Canteen / kiosk</h3>
+          <p>Food and drink options are limited — ask ground staff what's open today.</p>
+        </div>
+        <div class="tile">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h.01M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 14 0M2 9.5a15 15 0 0 1 20 0"/></svg></div>
+          <h3>Wi-Fi</h3>
+          <p>Coverage can be patchy. Screenshot anything you need — boarding pass, ID, this page.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSPORT -->
+    <section id="transport">
+      <span class="tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14M5 17a2 2 0 1 0 0-4h14a2 2 0 1 0 0 4M5 13l1.5-5h11L19 13"/></svg>
+        Getting here / away
+      </span>
+      <h2 class="display">Airport ↔ Alotau town</h2>
+      <div class="card">
+        <div class="row">
+          <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-5-1V6l5-2 6 2 5-1v13l-5 1-6-2Z"/></svg></div>
+          <div>
+            <p class="row-title">~12 km · 20–30 min drive</p>
+            <p class="row-sub">The airport sits outside town, so budget extra travel time either direction, especially after rain.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="icon-badge warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="10" width="18" height="8" rx="2"/><path d="M6 10 8 5h8l2 5M7 18v2M17 18v2"/></svg></div>
+          <div>
+            <p class="row-title">Taxis don't use meters</p>
+            <p class="row-sub">Agree the fare with your driver before you get in. A pre-booked hotel or tour transfer is the more predictable option.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTS -->
+    <section id="contacts">
+      <span class="tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 5.2 2 2 0 0 1 5 3h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.7a2 2 0 0 1-.4 2.1L9 10.9a16 16 0 0 0 4.1 4.1l1.4-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7A2 2 0 0 1 22 16.9Z"/></svg>
+        Need a hand?
+      </span>
+      <h2 class="display">Who to ask</h2>
+      <div class="card">
+        <div class="contact">
+          <div>
+            <p class="who">Air Niugini</p>
+            <p class="what">Bookings, flight status, baggage queries</p>
+          </div>
+          <a class="btn" href="tel:+6753244700">Call</a>
+        </div>
+        <div class="contact">
+          <div>
+            <p class="who">National Airports Corporation</p>
+            <p class="what">Gurney Airport operations</p>
+          </div>
+          <a class="btn" href="tel:+6753244700">Call</a>
+        </div>
+        <div class="contact">
+          <div>
+            <p class="who">Your airline counter</p>
+            <p class="what">Fastest answer for your specific flight</p>
+          </div>
+          <span class="btn" style="background:var(--papaya-deep);">Ask staff</span>
+        </div>
+      </div>
+      <div class="note">Flying PNG Air or a charter operator? Check the number on your ticket or booking confirmation — it's the quickest route to a real-time answer.</div>
+    </section>
+
+    <!-- LOCAL PARTNERS / SPONSORED -->
+    <section id="partners">
+      <span class="tag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        Local partners
+      </span>
+      <h2 class="display">Recommended nearby</h2>
+      <p class="lede">Businesses that support this free page for travellers.</p>
+
+      <div class="card">
+        <a class="sponsor-card" href="#" target="_blank" rel="noopener">
+          <div class="sponsor-logo">T</div>
+          <div>
+            <span class="sponsored-tag">Sponsored</span>
+            <p class="sponsor-name">Taxi Service</p>
+            <p class="sponsor-blurb">Reliable airport transfers, fixed fares agreed up front. Ask for the airport rate.</p>
+            <p class="sponsor-cta">Call or message →</p>
+          </div>
+        </a>
+        <a class="sponsor-card" href="#" target="_blank" rel="noopener">
+          <div class="sponsor-logo">H</div>
+          <div>
+            <span class="sponsored-tag">Sponsored</span>
+            <p class="sponsor-name">Hotel / Lodge </p>
+            <p class="sponsor-blurb">Comfortable stays in Alotau, free airport pickup on request.</p>
+            <p class="sponsor-cta">Book now →</p>
+          </div>
+        </a>
+      </div>
+      <div class="note">Want your business here? This slot is available to local operators — ask at the wrap counter.</div>
+    </section>
+
+  </div>
+
+  <footer>
+    <div class="tokpisin">Lukim yu — safe travels.</div>
+    <p style="margin:0;font-size:13px;color:#DCEAE6;">Gurney Airport (GUR · AYGN) · Alotau, Milne Bay Province</p>
+    <p class="fine">Terminal upgraded and reopened 2026. This page is a quick reference for general guidance — always confirm your flight's exact check-in and boarding time with your airline.<br>Scan again anytime · Last updated August 2026</p>
+  </footer>
+
+  <a href="#top" class="backtop" id="backtop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </a>
+
+<script>
+  document.querySelectorAll('.rope path').forEach(p=>{ p.style.stroke = getComputedStyle(document.documentElement).getPropertyValue('--rope'); });
+
+  const backtop = document.getElementById('backtop');
+  window.addEventListener('scroll', () => {
+    backtop.classList.toggle('show', window.scrollY > 500);
+  }, { passive:true });
+</script>
+
+</body>
+</html>
